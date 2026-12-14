@@ -1,0 +1,13 @@
+{
+  "name": "mastra-repro-stopwhen-delivered-message",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "repro": "node repro.mjs"
+  },
+  "dependencies": {
+    "@mastra/core": "1.89.0",
+    "@mastra/memory": "1.44.0",
+    "zod": "4.4.3"
+  }
+}
