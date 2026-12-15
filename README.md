@@ -12,14 +12,18 @@ npm run repro
 Output on `@mastra/core` 1.89.0 (same on 1.90.0-alpha.6):
 
 ```
-Agent        no stop condition  : follow-up accepted=deliver (same run), model calls=2, model saw follow-up=yes, follow-up stored in thread=yes
-Agent        stopWhen           : follow-up accepted=deliver (same run), model calls=1, model saw follow-up=NO, follow-up stored in thread=yes
-Agent        onIterationComplete: follow-up accepted=deliver (same run), model calls=1, model saw follow-up=NO, follow-up stored in thread=yes
-Agent        maxSteps: 1        : follow-up accepted=deliver (same run), model calls=1, model saw follow-up=NO, follow-up stored in thread=yes
-DurableAgent no stop condition  : follow-up accepted=deliver (same run), model calls=2, model saw follow-up=yes, follow-up stored in thread=yes
-DurableAgent stopWhen           : follow-up accepted=deliver (same run), model calls=1, model saw follow-up=NO, follow-up stored in thread=yes
-DurableAgent onIterationComplete: follow-up accepted=deliver (same run), model calls=1, model saw follow-up=NO, follow-up stored in thread=yes
-DurableAgent maxSteps: 1        : follow-up accepted=deliver (same run), model calls=1, model saw follow-up=NO, follow-up stored in thread=yes
+Agent        no stop condition                   : follow-up accepted=deliver (same run), model calls=2, model saw follow-up=yes, follow-up stored in thread=yes
+Agent        stopWhen                            : follow-up accepted=deliver (same run), model calls=1, model saw follow-up=NO, follow-up stored in thread=yes
+Agent        onIterationComplete                 : follow-up accepted=deliver (same run), model calls=1, model saw follow-up=NO, follow-up stored in thread=yes
+Agent        maxSteps: 1                         : follow-up accepted=deliver (same run), model calls=1, model saw follow-up=NO, follow-up stored in thread=yes
+Agent        onIterationComplete, checks messages: follow-up accepted=deliver (same run), model calls=2, model saw follow-up=yes, follow-up stored in thread=yes
+DurableAgent no stop condition                   : follow-up accepted=deliver (same run), model calls=2, model saw follow-up=yes, follow-up stored in thread=yes
+DurableAgent stopWhen                            : follow-up accepted=deliver (same run), model calls=1, model saw follow-up=NO, follow-up stored in thread=yes
+DurableAgent onIterationComplete                 : follow-up accepted=deliver (same run), model calls=1, model saw follow-up=NO, follow-up stored in thread=yes
+DurableAgent maxSteps: 1                         : follow-up accepted=deliver (same run), model calls=1, model saw follow-up=NO, follow-up stored in thread=yes
+DurableAgent onIterationComplete, checks messages: follow-up accepted=deliver (same run), model calls=2, model saw follow-up=yes, follow-up stored in thread=yes
 ```
 
 The loop drains queued signals into the transcript before it decides whether to continue. When the stop condition matches, the drained message stays in the transcript and is saved, but the loop never makes the request that would answer it.
+
+The last case is a workaround. `onIterationComplete` also gets `messages`, which include the drained message, so it can stop only when the last message is still the assistant's. `stopWhen` gets only `steps` and can't tell.

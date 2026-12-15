@@ -67,6 +67,11 @@ const cases = {
     onIterationComplete: ({ toolCalls }) => (calledOpenPage(toolCalls) ? { continue: false } : undefined),
   },
   'maxSteps: 1': { maxSteps: 1 },
+  // Workaround: onIterationComplete also gets `messages`, which include drained input.
+  'onIterationComplete, checks messages': {
+    onIterationComplete: ({ toolCalls, messages }) =>
+      calledOpenPage(toolCalls) && messages.at(-1)?.role === 'assistant' ? { continue: false } : undefined,
+  },
 }
 
 for (const durable of [false, true]) {
@@ -109,7 +114,7 @@ for (const durable of [false, true]) {
     const sawFollowUp = prompts.some((p) => JSON.stringify(p).includes(FOLLOW_UP))
     const { messages } = await memory.recall({ ...target })
     const at = messages.findIndex((m) => (m.role === 'user' || m.role === 'signal') && JSON.stringify(m.content).includes(FOLLOW_UP))
-    const label = `${(durable ? 'DurableAgent' : 'Agent').padEnd(12)} ${name.padEnd(19)}`
+    const label = `${(durable ? 'DurableAgent' : 'Agent').padEnd(12)} ${name.padEnd(36)}`
     console.log(
       `${label}: follow-up accepted=${second.action}${second.runId === first.runId ? ' (same run)' : ''}, model calls=${prompts.length}, ` +
         `model saw follow-up=${sawFollowUp ? 'yes' : 'NO'}, follow-up stored in thread=${at >= 0 ? 'yes' : 'no'}`,
